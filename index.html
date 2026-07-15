@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="AutomotiveLogs helps you track multiple vehicles, maintenance history, mileage, receipts, and current market value notes in one place."
+  />
+  <title>AutomotiveLogs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Vehicle care made simpler</p>
+      <h1>Automotive maintenance logs for every vehicle you own</h1>
+      <p class="hero-copy">
+        Track mileage, maintenance history, and attached receipts or documents in a single lightweight website.
+        Save the latest value estimate for each vehicle and jump directly to Kelley Blue Book to refresh pricing.
+      </p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Add a vehicle</h2>
+      <form id="vehicle-form" class="stack">
+        <div class="grid two">
+          <label>
+            Display name
+            <input type="text" name="name" placeholder="Daily Driver" required />
+          </label>
+          <label>
+            Current mileage
+            <input type="number" name="mileage" min="0" placeholder="74250" required />
+          </label>
+        </div>
+        <div class="grid three">
+          <label>
+            Year
+            <input type="number" name="year" min="1900" max="2100" placeholder="2020" required />
+          </label>
+          <label>
+            Make
+            <input type="text" name="make" placeholder="Toyota" required />
+          </label>
+          <label>
+            Model
+            <input type="text" name="model" placeholder="RAV4" required />
+          </label>
+        </div>
+        <div class="grid two">
+          <label>
+            Trim
+            <input type="text" name="trim" placeholder="XLE Premium" />
+          </label>
+          <label>
+            VIN
+            <input type="text" name="vin" placeholder="Optional VIN" />
+          </label>
+        </div>
+        <div class="grid two">
+          <label>
+            Latest value estimate
+            <input type="number" name="valueEstimate" min="0" step="0.01" placeholder="24995" />
+          </label>
+          <label>
+            Estimate updated on
+            <input type="date" name="valueUpdatedAt" />
+          </label>
+        </div>
+        <button type="submit">Save vehicle</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Add a maintenance log</h2>
+      <form id="log-form" class="stack">
+        <label>
+          Vehicle
+          <select id="log-vehicle-id" name="vehicleId" required>
+            <option value="">Select a vehicle</option>
+          </select>
+        </label>
+        <div class="grid two">
+          <label>
+            Service title
+            <input type="text" name="title" placeholder="Oil change" required />
+          </label>
+          <label>
+            Service date
+            <input type="date" name="serviceDate" required />
+          </label>
+        </div>
+        <div class="grid two">
+          <label>
+            Mileage at service
+            <input type="number" name="mileage" min="0" placeholder="74500" required />
+          </label>
+          <label>
+            Cost
+            <input type="number" name="cost" min="0" step="0.01" placeholder="89.99" />
+          </label>
+        </div>
+        <label>
+          Notes
+          <textarea name="notes" rows="4" placeholder="Parts replaced, shop notes, upcoming follow-up..."></textarea>
+        </label>
+        <label>
+          Receipts or documents
+          <input type="file" id="attachments" name="attachments" multiple />
+        </label>
+        <button type="submit">Save maintenance log</button>
+      </form>
+    </section>
+
+    <section class="panel panel-wide">
+      <div class="section-heading">
+        <div>
+          <h2>Your vehicles</h2>
+          <p>Each vehicle stores mileage, maintenance history, attachments, and the last known value estimate.</p>
+        </div>
+      </div>
+      <div id="vehicles-empty" class="empty-state">
+        Add your first vehicle to begin tracking maintenance.
+      </div>
+      <div id="vehicles-list" class="card-list"></div>
+    </section>
+
+    <section class="panel panel-wide">
+      <div class="section-heading">
+        <div>
+          <h2>Maintenance history</h2>
+          <p>Logs are grouped by vehicle so receipts and service records stay easy to review.</p>
+        </div>
+      </div>
+      <div id="logs-empty" class="empty-state">
+        Add a maintenance log after creating a vehicle.
+      </div>
+      <div id="logs-list" class="stack"></div>
+    </section>
+  </main>
+
+  <template id="vehicle-card-template">
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="vehicle-name"></h3>
+          <p class="vehicle-meta"></p>
+        </div>
+        <button type="button" class="danger delete-vehicle">Delete</button>
+      </div>
+      <dl class="stats">
+        <div>
+          <dt>Mileage</dt>
+          <dd class="vehicle-mileage"></dd>
+        </div>
+        <div>
+          <dt>Latest estimate</dt>
+          <dd class="vehicle-value"></dd>
+        </div>
+        <div>
+          <dt>Estimate updated</dt>
+          <dd class="vehicle-value-date"></dd>
+        </div>
+      </dl>
+      <form class="value-form inline-form">
+        <input type="hidden" name="vehicleId" />
+        <label>
+          Update value estimate
+          <input type="number" name="valueEstimate" min="0" step="0.01" placeholder="Enter latest value" />
+        </label>
+        <label>
+          Updated on
+          <input type="date" name="valueUpdatedAt" />
+        </label>
+        <button type="submit">Save estimate</button>
+      </form>
+      <div class="actions">
+        <a class="secondary kbb-link" href="https://www.kbb.com/" target="_blank" rel="noreferrer">Open KBB lookup</a>
+      </div>
+    </article>
+  </template>
+
+  <template id="log-group-template">
+    <section class="log-group">
+      <div class="section-heading">
+        <div>
+          <h3 class="log-group-name"></h3>
+          <p class="log-group-subtitle"></p>
+        </div>
+      </div>
+      <div class="stack log-group-items"></div>
+    </section>
+  </template>
+
+  <template id="log-card-template">
+    <article class="card">
+      <div class="card-header">
+        <div>
+          <h4 class="log-title"></h4>
+          <p class="log-meta"></p>
+        </div>
+        <button type="button" class="danger delete-log">Delete</button>
+      </div>
+      <p class="log-notes"></p>
+      <div class="attachments">
+        <strong>Attachments</strong>
+        <ul class="attachment-list"></ul>
+      </div>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
