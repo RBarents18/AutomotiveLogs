@@ -11,9 +11,12 @@ const vehiclesList = document.getElementById("vehicles-list");
 const vehiclesEmpty = document.getElementById("vehicles-empty");
 const logsList = document.getElementById("logs-list");
 const logsEmpty = document.getElementById("logs-empty");
+const vehicleYearInput = vehicleForm.elements.year;
 
 vehicleForm.addEventListener("submit", handleVehicleSubmit);
 logForm.addEventListener("submit", handleLogSubmit);
+
+vehicleYearInput.max = String(new Date().getFullYear() + 1);
 
 render();
 
@@ -245,7 +248,7 @@ async function handleLogSubmit(event) {
   });
 
   const vehicle = state.vehicles.find((item) => item.id === formData.get("vehicleId"));
-  if (vehicle && mileage > vehicle.mileage) {
+  if (vehicle && mileage !== null && (vehicle.mileage === null || mileage > vehicle.mileage)) {
     vehicle.mileage = mileage;
   }
 
@@ -345,7 +348,7 @@ async function renderAttachments(listElement, attachments) {
 }
 
 function formatFileSize(size) {
-  if (!size && size !== 0) {
+  if (size === null || size === undefined) {
     return "unknown size";
   }
 
