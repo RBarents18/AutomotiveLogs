@@ -189,12 +189,26 @@ function formatCurrency(value) {
   }).format(Number(value));
 }
 
+function createId() {
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  if (globalThis.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+  }
+
+  return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 async function handleVehicleSubmit(event) {
   event.preventDefault();
   const formData = new FormData(vehicleForm);
 
   state.vehicles.push({
-    id: crypto.randomUUID(),
+    id: createId(),
     name: formData.get("name").trim(),
     mileage: normalizeNumber(formData.get("mileage")),
     year: normalizeNumber(formData.get("year")),
@@ -220,7 +234,7 @@ async function handleLogSubmit(event) {
   const mileage = normalizeNumber(formData.get("mileage"));
 
   state.logs.push({
-    id: crypto.randomUUID(),
+    id: createId(),
     vehicleId: formData.get("vehicleId"),
     title: formData.get("title").trim(),
     serviceDate: formData.get("serviceDate"),
@@ -278,7 +292,7 @@ async function saveAttachments(files) {
     files.map(
       (file) =>
         new Promise((resolve, reject) => {
-          const id = crypto.randomUUID();
+          const id = createId();
           const transaction = db.transaction(ATTACHMENT_STORE, "readwrite");
           transaction.oncomplete = () =>
             resolve({

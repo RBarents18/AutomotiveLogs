@@ -14,13 +14,13 @@ The site provides:
 
 ## Files
 
-- `/home/runner/work/AutomotiveLogs/AutomotiveLogs/index.html` - main website structure
-- `/home/runner/work/AutomotiveLogs/AutomotiveLogs/styles.css` - website styling
-- `/home/runner/work/AutomotiveLogs/AutomotiveLogs/app.js` - client-side logic and browser storage
+- `index.html` - main website structure
+- `styles.css` - website styling
+- `app.js` - client-side logic and browser storage
 
 ## How to use
 
-1. Open `/home/runner/work/AutomotiveLogs/AutomotiveLogs/index.html` in a modern browser.
+1. Open `index.html` in a modern browser.
 2. Add one or more vehicles with mileage and optional current value estimate details.
 3. Add maintenance logs for a selected vehicle.
 4. Attach receipts or supporting documents directly to each maintenance log.
@@ -35,3 +35,5 @@ The site provides:
 ## Development notes
 
 This repository currently has no existing package manager, build pipeline, or automated test suite. The implementation is intentionally dependency-free so the site can be opened directly in the browser.
+
+The site is designed for current evergreen browsers. It includes a fallback ID generator for browsers that do not support `crypto.randomUUID()`.
